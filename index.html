@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moneylink · 머니링크 — 수익화 방법 모음</title>
+<meta name="description" content="유튜브 · 쇼츠 · 쿠팡 파트너스 · 구글 애드센스 · 네이버 · 카카오 · 스레드 · 인스타그램 · 페이스북 수익화 방법과 공식 링크, 최신 트렌드를 한곳에">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#" data-view="browse" aria-label="처음으로">
+      <span class="logo-mark">₩</span>
+      <span><b>money</b>link</span>
+    </a>
+    <nav class="tabs" role="tablist">
+      <button class="tab is-on" data-view="browse" role="tab">수익화 찾기</button>
+      <button class="tab" data-view="quiz" role="tab">추천 받기</button>
+      <button class="tab" data-view="roadmaps" role="tab">로드맵</button>
+      <button class="tab" data-view="trends" role="tab">최신 트렌드 <span class="dot" id="news-dot" hidden></span></button>
+      <button class="tab" data-view="guide" role="tab">시작 전 체크</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- 수익화 찾기 -->
+  <section id="view-browse" class="view is-on">
+    <div class="hero wrap">
+      <h1>무엇을 해서 <em>수익</em>을 낼까요?</h1>
+      <p class="sub">유튜브·쿠팡·애드센스·네이버·카카오·스레드·인스타·페이스북 수익화 방법 <b id="stat-total">0</b>개를 공식 링크와 함께 모았어요. 하려는 일을 누르거나 검색하세요.</p>
+      <div id="quick" class="quick"></div>
+      <label class="search">
+        <span class="search-ico" aria-hidden="true">⌕</span>
+        <input id="q" type="search" placeholder="쇼츠 수익, 애드센스 승인, 쿠팡 대가성 문구, 네이버 클립…" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+      <div id="tags" class="tags-row"></div>
+    </div>
+
+    <div class="wrap">
+      <div id="platforms" class="areas" aria-label="플랫폼"></div>
+      <div class="filters">
+        <div class="seg" id="types" aria-label="종류"></div>
+        <label class="toggle"><input type="checkbox" id="only-verified"> ✓ 공식 확인된 것만</label>
+        <label class="toggle"><input type="checkbox" id="only-fav"> ★ 즐겨찾기</label>
+        <span class="count" id="count"></span>
+      </div>
+      <div id="suggest" class="suggest" hidden></div>
+      <div id="grid" class="grid"></div>
+      <p id="empty" class="empty" hidden>찾는 내용이 없어요. 다른 말로 검색하거나 필터를 풀어 보세요.</p>
+    </div>
+  </section>
+
+  <!-- 추천 받기 -->
+  <section id="view-quiz" class="view">
+    <div class="hero wrap small">
+      <h1>질문 3개로 나에게 맞는 수익화</h1>
+      <p class="sub">답을 고르면 바로 아래에 시작하기 좋은 방법과 따라 할 로드맵이 나와요.</p>
+    </div>
+    <div class="wrap quiz">
+      <div class="qbox"><div class="qn">1</div><div><h3>어떤 걸 해 보고 싶어요?</h3><div class="opts" data-q="act">
+        <button data-v="shorts">⚡ 쇼츠·릴스 만들기</button><button data-v="video">🎬 긴 영상 올리기</button><button data-v="writing">✍️ 글쓰기·블로그</button><button data-v="promo">🔗 SNS 홍보·제휴 링크</button><button data-v="sell">🎁 노하우 팔기</button>
+      </div></div></div>
+      <div class="qbox"><div class="qn">2</div><div><h3>지금 가진 채널이 있나요?</h3><div class="opts" data-q="has">
+        <button data-v="none">아직 없어요</button><button data-v="youtube">유튜브</button><button data-v="blog">블로그 (네이버·티스토리)</button><button data-v="sns">인스타·스레드·페북</button>
+      </div></div></div>
+      <div class="qbox"><div class="qn">3</div><div><h3>얼굴·목소리를 드러내도 괜찮나요?</h3><div class="opts" data-q="face">
+        <button data-v="no">아니요, 숨기고 싶어요</button><button data-v="yes">괜찮아요</button>
+      </div></div></div>
+      <div id="quiz-result" class="quiz-result"></div>
+    </div>
+  </section>
+
+  <!-- 로드맵 -->
+  <section id="view-roadmaps" class="view">
+    <div class="hero wrap small">
+      <h1>수익화 로드맵</h1>
+      <p class="sub">처음부터 첫 수익까지 순서대로 따라 하세요. 단계를 누르면 자세한 방법과 공식 링크가 열려요. 끝낸 단계는 체크해 두면 이 브라우저에 저장돼요.</p>
+    </div>
+    <div class="wrap"><div id="roadmaps" class="recipes"></div></div>
+  </section>
+
+  <!-- 최신 트렌드 -->
+  <section id="view-trends" class="view">
+    <div class="hero wrap small">
+      <h1>최신 수익화 트렌드</h1>
+      <p class="sub">최근 뉴스는 <code>tools/update_trends.py</code> 가 자동으로 모으고, 정리된 트렌드는 제미나이·Meta AI 수집 회차마다 더해져요. <span id="news-updated"></span></p>
+    </div>
+    <div class="wrap">
+      <h2 class="sec-h">📌 정리된 트렌드</h2>
+      <div id="trend-grid" class="grid"></div>
+      <h2 class="sec-h">📰 최근 뉴스 <small id="news-days"></small></h2>
+      <div class="seg" id="news-filter"></div>
+      <ul id="news" class="news"></ul>
+      <h2 class="sec-h">🗂 수집 회차</h2>
+      <div id="batches" class="batches"></div>
+    </div>
+  </section>
+
+  <!-- 시작 전 체크 -->
+  <section id="view-guide" class="view">
+    <div class="hero wrap small">
+      <h1>시작 전에 꼭 확인</h1>
+      <p class="sub">수익 정지·계정 정지·세금 문제를 피하려면 처음부터 지켜야 할 것들이에요.</p>
+    </div>
+    <div class="guide wrap">
+      <article class="g-card warn">
+        <h3>📢 대가성 문구 (제휴 링크 필수)</h3>
+        <p>쿠팡 파트너스 등 제휴 링크를 넣은 글·영상·SNS에는 <b>잘 보이는 곳(글 첫머리, 영상 설명 첫 줄)</b>에 경제적 이해관계를 밝혀야 해요. 공정거래위원회 '추천·보증 심사지침' 대상입니다.</p>
+        <div class="cmd"><code>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</code><button class="copy" data-copy="이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.">복사</button></div>
+        <div class="cmd"><code>[광고] 이 영상은 ○○로부터 제품을 제공받아 제작했습니다.</code><button class="copy" data-copy="[광고] 이 영상은 ○○로부터 제품을 제공받아 제작했습니다.">복사</button></div>
+        <p class="hint">스레드·인스타는 글이 잘리므로 첫 줄에 넣으세요. 유튜브는 '유료 프로모션 포함' 체크도 켜세요.</p>
+      </article>
+      <article class="g-card">
+        <h3>🧾 세금</h3>
+        <ul>
+          <li>수익이 생기면 다음 해 <b>5월 종합소득세 신고</b> 대상이 될 수 있어요.</li>
+          <li>유튜브·애드센스처럼 <b>해외에서 들어오는 수익</b>은 원천징수가 안 되므로 직접 신고해야 해요.</li>
+          <li>꾸준히 버는 규모가 되면 사업자 등록(1인 미디어 창작자 업종코드 등)을 검토하세요.</li>
+          <li>애드센스·유튜브는 미국 세금 정보(W-8BEN) 제출이 필요해요.</li>
+        </ul>
+        <p class="hint">정확한 기준은 국세청 홈택스나 세무사에게 확인하세요.</p>
+      </article>
+      <article class="g-card">
+        <h3>🤖 AI로 만들 때</h3>
+        <ul>
+          <li>유튜브는 사실처럼 보이는 AI 합성 콘텐츠에 <b>'변경되거나 합성된 콘텐츠' 표시</b>가 필요해요.</li>
+          <li>똑같은 틀로 찍어 내는 양산형·반복 콘텐츠는 수익 정지 대상이에요. 직접 해설·편집·경험을 더하세요.</li>
+          <li>AI 블로그 글도 검색엔진은 '사람에게 도움이 되는가'로 평가해요. 사실 확인은 필수.</li>
+        </ul>
+      </article>
+      <article class="g-card">
+        <h3>🔐 계정 지키기</h3>
+        <ul>
+          <li>구글·메타·네이버 계정 모두 <b>2단계 인증</b>을 켜세요. YPP는 필수 조건이에요.</li>
+          <li>"수익 창출 승인 도와준다"는 DM·메일은 대부분 피싱이에요.</li>
+          <li>조회수·클릭을 사거나 서로 눌러 주는 품앗이는 수익 정지·환수 대상이에요.</li>
+        </ul>
+      </article>
+      <article class="g-card">
+        <h3>🔄 자료 업데이트 방법 (운영자용)</h3>
+        <ol>
+          <li>최신 뉴스 자동 수집</li>
+        </ol>
+        <div class="cmd"><code>python tools/update_trends.py</code><button class="copy" data-copy="python tools/update_trends.py">복사</button></div>
+        <ol start="2"><li>제미나이·Meta AI에 <code>docs/COLLECT_TASK.md</code> 붙여 넣고 결과 JSON을 <code>data/collected/</code> 에 저장</li><li>링크 확인 + 사이트 데이터 다시 만들기</li></ol>
+        <div class="cmd"><code>python tools/check_links.py</code><button class="copy" data-copy="python tools/check_links.py">복사</button></div>
+        <p class="hint">GitHub에 올리면 <code>.github/workflows/update-trends.yml</code> 이 매주 월요일 뉴스를 자동 갱신해요.</p>
+      </article>
+      <article class="g-card">
+        <h3>⚠ 이 사이트 자료에 대해</h3>
+        <ul>
+          <li>항목 대부분은 <b>제미나이·Meta AI가 수집</b>한 내용이에요. 조건·수수료는 자주 바뀌니 신청 전 꼭 <b>공식 링크</b>를 열어 확인하세요.</li>
+          <li><span class="badge ok">✓ 공식 확인</span> 표시는 Claude가 공식 페이지에서 직접 대조한 항목이에요.</li>
+          <li>링크 옆 <span class="badge low">확인 필요</span> 는 자동 점검에서 열리지 않았던 주소예요.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p>데이터: <a href="data/money.json">data/money.json</a> · 수집 제미나이 + Meta AI + 뉴스 RSS · 빌드 <span id="built-at"></span> · 갱신 <code>python tools/build_data.py</code></p>
+</footer>
+
+<!-- 상세 패널 -->
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-bg" data-close></div>
+  <aside class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="d-name">
+    <button class="x" data-close aria-label="닫기">✕</button>
+    <div id="detail"></div>
+  </aside>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="data/money.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

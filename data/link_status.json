@@ -1,0 +1,217 @@
+{
+ "checked": "2026-11-30",
+ "links": {
+  "https://about.fb.com/news/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://about.fb.com/news/",
+   "checked": "2026-11-30"
+  },
+  "https://adpost.naver.com/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://adpost.naver.com/",
+   "checked": "2026-11-30"
+  },
+  "https://adsense.google.com/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://adsense.google.com/start/",
+   "checked": "2026-11-30"
+  },
+  "https://blog.youtube/inside-youtube/the-future-of-youtube-2026/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://blog.youtube/inside-youtube/the-future-of-youtube-2026/",
+   "checked": "2026-11-30"
+  },
+  "https://brandconnect.naver.com/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://brandconnect.naver.com/about",
+   "checked": "2026-11-30"
+  },
+  "https://brunch.co.kr/": {
+   "ok": null,
+   "status": 302,
+   "checked": "2026-11-30"
+  },
+  "https://business.kakao.com/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://business.kakao.com/",
+   "checked": "2026-11-30"
+  },
+  "https://class101.net/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://class101.net/ko",
+   "checked": "2026-11-30"
+  },
+  "https://contents.premium.naver.com/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://contents.premium.naver.com/",
+   "checked": "2026-11-30"
+  },
+  "https://creators.instagram.com/": {
+   "ok": null,
+   "status": 400,
+   "checked": "2026-11-30"
+  },
+  "https://cs.kakao.com/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://cs.kakao.com/",
+   "checked": "2026-11-30"
+  },
+  "https://developers.google.com/search/blog/2023/02/google-search-and-ai-content": {
+   "ok": true,
+   "status": 200,
+   "final": "https://developers.google.com/search/blog/2023/02/google-search-and-ai-content?hl=ko",
+   "checked": "2026-11-30"
+  },
+  "https://help.instagram.com/": {
+   "ok": null,
+   "status": 400,
+   "checked": "2026-11-30"
+  },
+  "https://help.naver.com/service/30048/contents/24456?lang=ko": {
+   "ok": true,
+   "status": 200,
+   "final": "https://help.naver.com/service/30048/contents/24456?lang=ko",
+   "checked": "2026-11-30"
+  },
+  "https://help.naver.com/service/30048/contents/24458?lang=ko": {
+   "ok": true,
+   "status": 200,
+   "final": "https://help.naver.com/service/30048/contents/24458?lang=ko",
+   "checked": "2026-11-30"
+  },
+  "https://help.naver.com/service/30048/contents/25229?lang=ko": {
+   "ok": true,
+   "status": 200,
+   "final": "https://help.naver.com/service/30048/contents/25229?lang=ko",
+   "checked": "2026-11-30"
+  },
+  "https://in.naver.com/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://in.naver.com/discover",
+   "checked": "2026-11-30"
+  },
+  "https://kmong.com/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://kmong.com/",
+   "checked": "2026-11-30"
+  },
+  "https://partners.coupang.com/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://partners.coupang.com/",
+   "checked": "2026-11-30"
+  },
+  "https://support.google.com/adsense/answer/12171612": {
+   "ok": true,
+   "status": 200,
+   "final": "https://support.google.com/adsense/answer/12171612",
+   "checked": "2026-11-30"
+  },
+  "https://support.google.com/adsense/answer/13865318?hl=ko": {
+   "ok": true,
+   "status": 200,
+   "final": "https://support.google.com/adsense/answer/13865318?hl=ko",
+   "checked": "2026-11-30"
+  },
+  "https://support.google.com/adsense/answer/1709871": {
+   "ok": true,
+   "status": 200,
+   "final": "https://support.google.com/adsense/answer/1709871",
+   "checked": "2026-11-30"
+  },
+  "https://support.google.com/adsense/answer/48182": {
+   "ok": true,
+   "status": 200,
+   "final": "https://support.google.com/adsense/answer/48182",
+   "checked": "2026-11-30"
+  },
+  "https://support.google.com/adsense/answer/9061852": {
+   "ok": true,
+   "status": 200,
+   "final": "https://support.google.com/adsense/answer/12176698?visit_id=639315953906684160-1197537878&rd=1",
+   "checked": "2026-11-30"
+  },
+  "https://support.google.com/youtube/answer/12257682": {
+   "ok": true,
+   "status": 200,
+   "final": "https://support.google.com/youtube/answer/12257682",
+   "checked": "2026-11-30"
+  },
+  "https://support.google.com/youtube/answer/12342230?hl=ko": {
+   "ok": true,
+   "status": 200,
+   "final": "https://support.google.com/youtube/answer/12342230?hl=ko",
+   "checked": "2026-11-30"
+  },
+  "https://support.google.com/youtube/answer/12504220?hl=ko": {
+   "ok": true,
+   "status": 200,
+   "final": "https://support.google.com/youtube/answer/12504220?hl=ko",
+   "checked": "2026-11-30"
+  },
+  "https://support.google.com/youtube/answer/1311392?hl=ko": {
+   "ok": true,
+   "status": 200,
+   "final": "https://support.google.com/youtube/answer/1311392?hl=ko",
+   "checked": "2026-11-30"
+  },
+  "https://support.google.com/youtube/answer/13376398": {
+   "ok": true,
+   "status": 200,
+   "final": "https://support.google.com/youtube/answer/13376398",
+   "checked": "2026-11-30"
+  },
+  "https://support.google.com/youtube/answer/14328491": {
+   "ok": true,
+   "status": 200,
+   "final": "https://support.google.com/youtube/answer/14328491",
+   "checked": "2026-11-30"
+  },
+  "https://support.google.com/youtube/answer/72851?hl=ko": {
+   "ok": true,
+   "status": 200,
+   "final": "https://support.google.com/youtube/answer/72851?hl=ko",
+   "checked": "2026-11-30"
+  },
+  "https://tenping.kr/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://tenping.kr/",
+   "checked": "2026-11-30"
+  },
+  "https://www.facebook.com/business": {
+   "ok": null,
+   "status": 400,
+   "checked": "2026-11-30"
+  },
+  "https://www.linkprice.com/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://www.linkprice.com/",
+   "checked": "2026-11-30"
+  },
+  "https://www.threads.net/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://www.threads.com/",
+   "checked": "2026-11-30"
+  },
+  "https://www.tistory.com/": {
+   "ok": true,
+   "status": 200,
+   "final": "https://www.tistory.com/",
+   "checked": "2026-11-30"
+  }
+ }
+}
