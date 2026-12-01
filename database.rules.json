@@ -1,0 +1,38 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name', 'createdAt'])",
+        "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "focus": { ".validate": "newData.isString() && newData.val().length <= 30" },
+        "$other": { ".validate": false }
+      }
+    },
+    "progress": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$itemId": {
+          ".validate": "$itemId.length <= 60 && newData.hasChildren(['startedAt', 'updatedAt'])",
+          "startedAt": { ".validate": "newData.isNumber()" },
+          "updatedAt": { ".validate": "newData.isNumber()" },
+          "note": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+          "link": { ".validate": "newData.isString() && newData.val().length <= 300" },
+          "goalDate": { ".validate": "newData.isString() && newData.val().length <= 10" },
+          "steps": {
+            "$step": { ".validate": "newData.isBoolean() && $step.length <= 4" }
+          },
+          "metrics": {
+            "$metric": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000000 && $metric.length <= 20" }
+          },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

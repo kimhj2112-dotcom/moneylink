@@ -13,9 +13,14 @@
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const favs = new Set(load("ml-favs", []));
-  const done = load("ml-done", {});          // { "itemId:stepIndex": true, "rm:roadmapId:i": true }
   const saveFavs = () => save("ml-favs", [...favs]);
-  const saveDone = () => save("ml-done", done);
+
+  // ── 로그인 · 진행 상황 (assets/auth.js 가 window.ML 을 채움) ──
+  const isIn = () => !!(window.ML && window.ML.user);
+  const P = () => (window.ML && window.ML.progress) || {};
+  const stepDone = (id, i) => !!P()[id]?.steps?.[i];
+  const started = id => !!P()[id];
+  window.mlGate = (why) => { if (isIn()) return true; openAuth("login", why); return false; };
 
   const state = { q: "", platform: null, method: null, type: "전체", verified: false, fav: false };
   const quiz = { act: null, has: null, face: null };
@@ -66,8 +71,8 @@
   function stepProgress(it) {
     const n = (it.steps || []).length;
     if (!n) return "";
-    const d = it.steps.filter((_, i) => done[it.id + ":" + i]).length;
-    return d ? `<span>✔ ${d}/${n}단계</span>` : "";
+    const d = it.steps.filter((_, i) => stepDone(it.id, i)).length;
+    return d || started(it.id) ? `<span class="mine">✔ ${d}/${n}단계</span>` : "";
   }
   function card(it) {
     const on = favs.has(it.id);
@@ -79,6 +84,7 @@
       <div class="tags">${it.methods.slice(0, 2).map(m => `<span>#${esc(METH[m]?.name || m)}</span>`).join("")}${stepProgress(it)}</div>
       <div class="row">
         <button class="btn primary" data-open="${it.id}">방법·링크 보기</button>
+        <button class="btn start ${started(it.id) ? "is-on" : ""}" data-start="${it.id}">${started(it.id) ? "진행 중" : (isIn() ? "▶ 시작" : "🔒 시작")}</button>
         ${it.links?.[0] ? `<a class="btn" href="${esc(it.links[0].url)}" target="_blank" rel="noopener" data-stop>공식 ↗</a>` : ""}
       </div>
     </article>`;
@@ -130,9 +136,14 @@
       </div>
       <div class="d-sec"><h4>한눈에</h4><p>${esc(it.summary)}</p></div>
       ${it.requirements ? `<div class="d-sec"><h4>조건 · 필요한 것</h4><div class="req">${esc(it.requirements)}</div></div>` : ""}
-      ${it.steps?.length ? `<div class="d-sec"><h4>따라 하기 — 끝낸 단계는 체크</h4><ul class="checklist">${it.steps.map((s, i) => {
-        const k = it.id + ":" + i;
-        return `<li class="${done[k] ? "done" : ""}"><input type="checkbox" data-step="${k}" ${done[k] ? "checked" : ""} id="s-${k}"><label for="s-${k}"><span>${esc(s)}</span></label></li>`;
+      <div class="d-start">${isIn()
+        ? (started(it.id)
+          ? `<span>✔ 내 대시보드에서 진행 중이에요</span><button class="btn" data-dash-item="${it.id}">대시보드에서 보기</button>`
+          : `<span>이 방법으로 수익화를 시작할까요?</span><button class="btn primary" data-start="${it.id}">▶ 수익화 시작하기</button>`)
+        : `<span>🔒 단계 체크·진행 저장은 회원 전용이에요</span><button class="btn primary" data-auth="login" data-why="이 수익화를 시작하려면 로그인해 주세요.">로그인하고 시작</button>`}</div>
+      ${it.steps?.length ? `<div class="d-sec"><h4>따라 하기${isIn() ? " — 끝낸 단계는 체크" : ""}</h4><ul class="checklist ${isIn() ? "" : "locked"}">${it.steps.map((s, i) => {
+        const k = it.id + "|" + i, on = stepDone(it.id, i);
+        return `<li class="${on ? "done" : ""}"><input type="checkbox" data-step="${k}" ${on ? "checked" : ""} ${isIn() ? "" : "disabled"} id="s-${k}"><label for="s-${k}"><span>${esc(s)}</span></label></li>`;
       }).join("")}</ul></div>` : ""}
       ${it.links?.length ? `<div class="d-sec"><h4>공식 링크</h4><div class="links">${it.links.map(l =>
         `<a href="${esc(l.url)}" target="_blank" rel="noopener">${l.ok === false ? "⚠ " : ""}${esc(l.label || linkHost(l.url))} <small>${esc(linkHost(l.url))} ↗</small></a>`).join("")}</div>
@@ -161,15 +172,15 @@
   // ── 로드맵 ────────────────────────────────────────────
   function renderRoadmaps() {
     $("#roadmaps").innerHTML = DATA.roadmaps.map(r => {
-      const d = r.steps.filter((_, i) => done[`rm:${r.id}:${i}`]).length;
+      const d = r.steps.filter((_, i) => stepDone("rm-" + r.id, i)).length;
       const pct = Math.round(d / r.steps.length * 100);
       return `<article class="recipe" id="roadmap-${r.id}">
         <div class="recipe-head"><h3>${r.icon} ${esc(r.title)}</h3><span class="prog">${d}/${r.steps.length}</span></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div class="d">${esc(r.desc)}</div>
         <ol>${r.steps.map((s, i) => {
-          const k = `rm:${r.id}:${i}`, it = BY_ID[s.item];
-          return `<li class="${done[k] ? "done" : ""}"><button class="chk" data-rm="${k}" aria-label="${i + 1}단계 완료 표시">${done[k] ? "✓" : i + 1}</button>
+          const k = `rm-${r.id}|${i}`, on = stepDone("rm-" + r.id, i), it = BY_ID[s.item];
+          return `<li class="${on ? "done" : ""}"><button class="chk" data-rm="${k}" aria-label="${i + 1}단계 완료 표시">${on ? "✓" : i + 1}</button>
             <span class="say">${esc(s.say)}</span>
             ${it ? `<button class="link" data-open="${it.id}">${esc(it.title)} →</button>` : ""}</li>`;
         }).join("")}</ol>
@@ -236,8 +247,13 @@
     $$(".tab").forEach(t => t.classList.toggle("is-on", t.dataset.view === v));
     $$(".view").forEach(el => el.classList.toggle("is-on", el.id === "view-" + v));
     window.scrollTo({ top: 0 });
+    if (v === "dash" && window.renderDash) window.renderDash(true);
+    if (v === "dash" && !location.hash.startsWith("#dash")) history.replaceState(null, "", "#dash");
+    if (v !== "dash" && location.hash.startsWith("#dash")) history.replaceState(null, "", location.pathname + location.search);
   }
+  window.mlSetView = setView;
   let toastT;
+  window.mlToast = msg => toast(msg);
   function toast(msg) {
     const t = $("#toast"); t.textContent = msg; t.classList.add("show");
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1600);
@@ -255,6 +271,18 @@
     if (t.matches("[data-stop]")) return;
     if (t.matches("[data-close]")) return closeDetail();
     const d = t.dataset;
+    if (d.auth) { e.preventDefault(); e.stopPropagation(); return openAuth(d.auth, d.why); }
+    if (d.authTab) return switchAuthTab(d.authTab);
+    if (t.matches("[data-auth-close]")) return closeAuth();
+    if (d.logout !== undefined) { window.ML?.signOut(); toast("로그아웃했어요"); return; }
+    if (d.start) {
+      e.stopPropagation();
+      if (!window.mlGate("이 수익화를 시작하려면 로그인해 주세요.")) return;
+      if (started(d.start)) return gotoDashItem(d.start);
+      window.ML.saveItem(d.start, {}).then(() => toast("내 대시보드에 담았어요")).catch(err => toast(window.ML.message(err)));
+      return;
+    }
+    if (d.dashItem) return gotoDashItem(d.dashItem);
     if (d.view) { e.preventDefault(); closeDetail(); setView(d.view); return; }
     if (d.fav) {
       e.stopPropagation();
@@ -266,7 +294,12 @@
     if (d.copy !== undefined) { e.stopPropagation(); return copy(d.copy); }
     if (d.open) { e.stopPropagation(); return openDetail(d.open); }
     if (d.roadmap) return gotoRoadmap(d.roadmap);
-    if (d.rm) { done[d.rm] ? delete done[d.rm] : done[d.rm] = true; saveDone(); return renderRoadmaps(); }
+    if (d.rm) {
+      if (!window.mlGate("로드맵 단계를 체크하려면 로그인해 주세요.")) return;
+      const [id, i] = d.rm.split("|");
+      window.ML.saveItem(id, { steps: { [i]: !stepDone(id, i) } }).catch(err => toast(window.ML.message(err)));
+      return;
+    }
     if (d.method !== undefined) { state.method = state.method === d.method ? null : d.method; return renderBrowse(); }
     if (d.platform !== undefined) { state.platform = d.platform || null; return renderBrowse(); }
     if (d.type) { state.type = d.type; return renderBrowse(); }
@@ -291,18 +324,96 @@
   document.addEventListener("change", e => {
     const k = e.target.dataset.step;
     if (k) {
-      e.target.checked ? done[k] = true : delete done[k]; saveDone();
+      if (!window.mlGate("단계를 체크하려면 로그인해 주세요.")) { e.target.checked = false; return; }
+      const [id, i] = k.split("|");
       e.target.closest("li").classList.toggle("done", e.target.checked);
-      renderGrid();
+      window.ML.saveItem(id, { steps: { [i]: e.target.checked } }).catch(err => toast(window.ML.message(err)));
     }
   });
   $("#q").addEventListener("input", e => { state.q = e.target.value.trim(); renderGrid(); });
   $("#only-verified").addEventListener("change", e => { state.verified = e.target.checked; renderGrid(); });
   $("#only-fav").addEventListener("change", e => { state.fav = e.target.checked; renderGrid(); });
   document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !$("#auth").hidden) return closeAuth();
     if (e.key === "Escape" && !$("#sheet").hidden) closeDetail();
     if (e.key === "/" && document.activeElement !== $("#q") && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); setView("browse"); $("#q").focus(); }
   });
+
+  // ── 로그인 창 ──────────────────────────────────────────
+  let authReturn = null;
+  function openAuth(tab = "login", why) {
+    authReturn = document.activeElement;
+    $("#auth-why").textContent = why || "로그인하면 수익화 진행 상황이 계정에 저장돼서 폰·PC 어디서든 이어서 할 수 있어요.";
+    switchAuthTab(tab);
+    $("#auth").hidden = false;
+    document.body.style.overflow = "hidden";
+    if (!window.ML) setAuthMsg("로그인 기능을 불러오는 중이에요. 인터넷 연결을 확인해 주세요.", "error");
+  }
+  function closeAuth() {
+    $("#auth").hidden = true;
+    if ($("#sheet").hidden) document.body.style.overflow = "";
+    authReturn?.focus?.();
+  }
+  function switchAuthTab(tab) {
+    $$("[data-auth-tab]").forEach(b => b.classList.toggle("is-on", b.dataset.authTab === tab));
+    $("#login-form").hidden = tab !== "login";
+    $("#signup-form").hidden = tab !== "signup";
+    setAuthMsg("");
+    setTimeout(() => (tab === "login" ? $("#login-form") : $("#signup-form")).querySelector("input")?.focus(), 30);
+  }
+  function setAuthMsg(msg, state = "") { const m = $("#auth-msg"); m.textContent = msg; m.dataset.state = state; }
+  async function runAuth(form, fn, okMsg) {
+    if (!window.ML) return setAuthMsg("로그인 기능을 아직 불러오지 못했어요. 새로고침해 주세요.", "error");
+    const btn = form.querySelector("button[type=submit]");
+    btn.disabled = true;
+    try { await fn(); setAuthMsg(okMsg, "ok"); form.reset(); setTimeout(closeAuth, 500); toast(okMsg); }
+    catch (err) { setAuthMsg(window.ML.message(err), "error"); }
+    finally { btn.disabled = false; }
+  }
+  $("#login-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target, email = f.email.value.trim(), password = f.password.value;
+    if (!email || !password) return setAuthMsg("이메일과 비밀번호를 입력해 주세요.", "error");
+    setAuthMsg("로그인 중…");
+    runAuth(f, () => window.ML.signIn({ email, password }), "로그인했어요");
+  });
+  $("#signup-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target, name = f.elements.name.value.trim(), email = f.email.value.trim(), password = f.password.value;
+    if (!name) return setAuthMsg("이름(닉네임)을 입력해 주세요.", "error");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setAuthMsg("이메일 형식이 올바르지 않아요.", "error");
+    if (password.length < 8) return setAuthMsg("비밀번호는 8자 이상으로 정해 주세요.", "error");
+    if (password !== f.passwordConfirm.value) { f.passwordConfirm.focus(); return setAuthMsg("비밀번호가 서로 달라요.", "error"); }
+    setAuthMsg("계정을 만드는 중…");
+    runAuth(f, () => window.ML.signUp({ name, email, password }), `${name}님, 가입을 환영해요`);
+  });
+  $("#reset-pw").addEventListener("click", async () => {
+    const email = $("#login-form").email.value.trim();
+    if (!email) return setAuthMsg("위 칸에 가입한 이메일을 먼저 적어 주세요.", "error");
+    try { await window.ML.resetPassword(email); setAuthMsg("비밀번호 재설정 메일을 보냈어요. 메일함을 확인해 주세요.", "ok"); }
+    catch (err) { setAuthMsg(window.ML?.message(err) || "잠시 후 다시 시도해 주세요.", "error"); }
+  });
+
+  function renderAcct() {
+    const u = window.ML?.user;
+    $("#acct").innerHTML = u
+      ? `<button class="acct-me" data-view="dash" title="내 대시보드"><span class="acct-av">${esc(u.name.slice(0, 1))}</span><span class="acct-name">${esc(u.name)}</span></button><button class="btn ghost" data-logout>로그아웃</button>`
+      : `<button class="btn primary" data-auth="login">로그인</button>`;
+    $(".tab-dash").textContent = u ? "내 대시보드" : "🔒 내 대시보드";
+  }
+  function gotoDashItem(id) {
+    closeDetail(); setView("dash");
+    window.renderDash?.(false, id);
+  }
+  function refreshAll() {
+    renderGrid(); renderRoadmaps();
+    if ($("#view-quiz").classList.contains("is-on")) renderQuiz();
+    if (!$("#sheet").hidden) { const m = location.hash.match(/^#item=(.+)$/); if (m) openDetail(decodeURIComponent(m[1]), false); }
+    if ($("#view-dash").classList.contains("is-on")) window.renderDash?.();
+  }
+  document.addEventListener("ml:auth", () => { renderAcct(); refreshAll(); });
+  document.addEventListener("ml:progress", refreshAll);
+  window.mlData = { DATA, BY_ID, PLAT, esc, openDetail };
 
   // 시작
   $("#stat-total").textContent = DATA.items.length;
@@ -310,4 +421,5 @@
   renderBrowse(); renderRoadmaps(); renderQuiz(); renderTrends();
   const m = location.hash.match(/^#item=(.+)$/);
   if (m) openDetail(decodeURIComponent(m[1]), false);
+  if (location.hash.startsWith("#dash")) setView("dash");
 })();

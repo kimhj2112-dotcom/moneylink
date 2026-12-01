@@ -19,6 +19,16 @@ python -m http.server 8000
 ```
 후 http://localhost:8000
 
+> 로그인·대시보드는 `index.html` 더블클릭(file://)으로는 동작하지 않아요(브라우저가 모듈 스크립트를 막음). 로컬 서버나 GitHub Pages 주소로 여세요.
+
+## 회원 · 내 대시보드 (Firebase)
+- Firebase 프로젝트 `moneylink-65fb7` (무료 Spark 요금제) — 이메일/비밀번호 로그인 + Realtime Database(싱가포르).
+- 정보 보기(수익화 찾기·로드맵·트렌드)는 누구나, **단계 체크·▶ 시작·내 대시보드**는 로그인 회원만.
+- 대시보드: 유튜브 · 네이버 블로그 · 인스타그램 · 틱톡 · 페이스북 트랙(`assets/tracks.js`) — 단계 체크, 구독자·조회수 입력 시 수익화 기준까지 남은 양, 채널 주소·목표일·메모, 시작한 항목 목록.
+- 저장 위치: `users/{uid}`(이름·가입 시각), `progress/{uid}/{항목 또는 t-플랫폼}`. 보안 규칙은 [`database.rules.json`](database.rules.json) — 본인 데이터만 읽고 쓸 수 있음. 규칙을 고치면 Firebase 콘솔 → Realtime Database → 규칙에 붙여 넣고 게시.
+- `assets/firebase-config.js` 의 값은 공개 식별자(비밀 아님). 새 도메인에서 로그인하려면 콘솔 → Authentication → 설정 → 승인된 도메인에 추가.
+- 파일: `assets/auth.js`(로그인·저장) · `assets/dashboard.js`(대시보드) · `assets/tracks.js`(플랫폼 단계·기준 수치).
+
 ## 자료 구조
 | 파일 | 역할 |
 |---|---|
