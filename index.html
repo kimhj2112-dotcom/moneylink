@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>moneylink · 머니링크 — 수익화 방법 모음</title>
 <meta name="description" content="유튜브 · 쇼츠 · 쿠팡 파트너스 · 구글 애드센스 · 네이버 · 카카오 · 스레드 · 인스타그램 · 페이스북 수익화 방법과 공식 링크, 최신 트렌드를 한곳에">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -196,14 +197,14 @@
       <button role="tab" data-auth-tab="signup">회원가입</button>
     </div>
     <form id="login-form" class="auth-form" novalidate>
-      <label>이메일<input name="email" type="email" autocomplete="email" required></label>
+      <label>이메일<input name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
       <label>비밀번호<input name="password" type="password" autocomplete="current-password" required minlength="6"></label>
       <button class="btn primary big" type="submit">로그인</button>
       <button class="linkbtn" type="button" id="reset-pw">비밀번호를 잊었어요</button>
     </form>
     <form id="signup-form" class="auth-form" novalidate hidden>
       <label>이름(닉네임)<input name="name" autocomplete="nickname" required maxlength="40"></label>
-      <label>이메일<input name="email" type="email" autocomplete="email" required></label>
+      <label>이메일<input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
       <label>비밀번호 <small>8자 이상</small><input name="password" type="password" autocomplete="new-password" required minlength="8"></label>
       <label>비밀번호 확인<input name="passwordConfirm" type="password" autocomplete="new-password" required minlength="8"></label>
       <button class="btn primary big" type="submit">가입하고 시작하기</button>

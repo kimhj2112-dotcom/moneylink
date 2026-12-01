@@ -266,6 +266,7 @@
   function refreshCards() { renderGrid(); if ($("#view-quiz").classList.contains("is-on")) renderQuiz(); renderTrends(); }
 
   document.addEventListener("click", e => {
+    if (e.target.matches("[data-auth-close]")) return closeAuth();
     const t = e.target.closest("button, a, article.card, [data-close]");
     if (!t) return;
     if (t.matches("[data-stop]")) return;

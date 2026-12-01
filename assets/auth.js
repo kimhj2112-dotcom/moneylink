@@ -2,13 +2,18 @@
 // app.js 와는 window.ML 과 "ml:auth" / "ml:progress" 이벤트로 이어져요.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
+  initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence,
   getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut, updateProfile, sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, remove, onValue, off } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
 const app = initializeApp(window.ML_FIREBASE_CONFIG);
-const auth = getAuth(app);
+// 폰 브라우저(사파리 개인정보 보호 모드, 앱 안 브라우저 등)에서 저장소가 막혀도 로그인되도록 순서대로 시도
+let auth;
+try {
+  auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence] });
+} catch (e) { auth = getAuth(app); }
 auth.languageCode = "ko";
 const db = getDatabase(app);
 
@@ -30,9 +35,19 @@ const ERR = {
   "auth/too-many-requests": "시도가 너무 많아요. 잠시 후 다시 해 주세요.",
   "auth/network-request-failed": "인터넷 연결을 확인해 주세요.",
   "auth/operation-not-allowed": "이 로그인 방법이 아직 켜져 있지 않아요.",
+  "auth/internal-error": "로그인 서버와 연결하지 못했어요. 크롬이나 사파리에서 다시 열어 주세요.",
+  "auth/web-storage-unsupported": "이 브라우저는 로그인 정보를 저장할 수 없어요. 크롬이나 사파리에서 열어 주세요.",
+  "auth/user-disabled": "사용이 중지된 계정이에요.",
+  "auth/missing-password": "비밀번호를 입력해 주세요.",
   "PERMISSION_DENIED": "저장 권한이 없어요. 다시 로그인해 주세요."
 };
-ML.message = (e) => ERR[e?.code] || ERR[(e?.message || "").match(/PERMISSION_DENIED/)?.[0]] || "잠시 후 다시 시도해 주세요.";
+ML.message = (e) => {
+  const code = e?.code || "";
+  if (/referer|referrer|api-key-not-valid|requests-from/i.test(code + " " + (e?.message || "")))
+    return "이 브라우저에서는 로그인 요청이 막혔어요. 카카오톡·네이버 앱 안에서 열었다면 '다른 브라우저로 열기'로 크롬이나 사파리에서 열어 주세요. (" + code + ")";
+  const known = ERR[code] || ERR[(e?.message || "").match(/PERMISSION_DENIED/)?.[0]];
+  return known || "잠시 후 다시 시도해 주세요." + (code ? " (" + code + ")" : "");
+};
 
 let progressRef = null;
 onAuthStateChanged(auth, async (u) => {
@@ -86,7 +101,7 @@ ML.saveItem = async (itemId, patch = {}) => {
   }
   if (!cur) flat.startedAt = now;
   // 로컬에도 먼저 반영해 화면이 바로 바뀌게
-  const next = structuredClone(cur || {});
+  const next = JSON.parse(JSON.stringify(cur || {}));
   for (const [k, v] of Object.entries(flat)) {
     const [a, b] = k.split("/");
     if (b) { next[a] = next[a] || {}; v === null ? delete next[a][b] : next[a][b] = v; }
