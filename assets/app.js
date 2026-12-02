@@ -20,7 +20,8 @@
   const P = () => (window.ML && window.ML.progress) || {};
   const stepDone = (id, i) => !!P()[id]?.steps?.[i];
   const started = id => !!P()[id];
-  window.mlGate = (why) => { if (isIn()) return true; openAuth("login", why); return false; };
+  let pendingAct = null;
+  window.mlGate = (why, then) => { if (isIn()) return true; pendingAct = then || null; openAuth("login", why); return false; };
 
   const state = { q: "", platform: null, method: null, type: "전체", verified: false, fav: false };
   const quiz = { act: null, has: null, face: null };
@@ -124,7 +125,7 @@
 
   // ── 상세 패널 ──────────────────────────────────────────
   function linkHost(u) { try { return new URL(u).host.replace(/^www\./, ""); } catch (e) { return u; } }
-  function openDetail(id, push = true) {
+  function openDetail(id, push = true, focusSteps = false) {
     const it = BY_ID[id];
     if (!it) return;
     const rms = roadmapsFor(it);
@@ -138,12 +139,12 @@
       ${it.requirements ? `<div class="d-sec"><h4>조건 · 필요한 것</h4><div class="req">${esc(it.requirements)}</div></div>` : ""}
       <div class="d-start">${isIn()
         ? (started(it.id)
-          ? `<span>✔ 내 대시보드에서 진행 중이에요</span><button class="btn" data-dash-item="${it.id}">대시보드에서 보기</button>`
+          ? `<span>✔ 진행 중 · ${it.steps?.length ? `${it.steps.filter((_, i) => stepDone(it.id, i)).length}/${it.steps.length}단계 끝` : "대시보드에 담김"}</span><button class="btn" data-dash-item="${it.id}">대시보드에서 보기</button>`
           : `<span>이 방법으로 수익화를 시작할까요?</span><button class="btn primary" data-start="${it.id}">▶ 수익화 시작하기</button>`)
-        : `<span>🔒 단계 체크·진행 저장은 회원 전용이에요</span><button class="btn primary" data-auth="login" data-why="이 수익화를 시작하려면 로그인해 주세요.">로그인하고 시작</button>`}</div>
+        : `<span>🔒 단계 체크·진행 저장은 회원 전용이에요</span><button class="btn primary" data-start="${it.id}">로그인하고 시작</button>`}</div>
       ${it.steps?.length ? `<div class="d-sec"><h4>따라 하기${isIn() ? " — 끝낸 단계는 체크" : ""}</h4><ul class="checklist ${isIn() ? "" : "locked"}">${it.steps.map((s, i) => {
         const k = it.id + "|" + i, on = stepDone(it.id, i);
-        return `<li class="${on ? "done" : ""}"><input type="checkbox" data-step="${k}" ${on ? "checked" : ""} ${isIn() ? "" : "disabled"} id="s-${k}"><label for="s-${k}"><span>${esc(s)}</span></label></li>`;
+        return `<li class="${on ? "done" : ""}"><input type="checkbox" data-step="${k}" ${on ? "checked" : ""} id="s-${k}"><label for="s-${k}"><span>${esc(s)}</span></label></li>`;
       }).join("")}</ul></div>` : ""}
       ${it.links?.length ? `<div class="d-sec"><h4>공식 링크</h4><div class="links">${it.links.map(l =>
         `<a href="${esc(l.url)}" target="_blank" rel="noopener">${l.ok === false ? "⚠ " : ""}${esc(l.label || linkHost(l.url))} <small>${esc(linkHost(l.url))} ↗</small></a>`).join("")}</div>
@@ -162,6 +163,11 @@
     $("#sheet").hidden = false;
     document.body.style.overflow = "hidden";
     if (push) history.replaceState(null, "", "#item=" + it.id);
+    if (focusSteps) {
+      const cl = $("#detail .checklist") || $("#detail .d-start");
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => { cl?.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" }); cl?.classList.add("flash"); }, 60);
+    }
   }
   function closeDetail() {
     $("#sheet").hidden = true;
@@ -278,10 +284,7 @@
     if (d.logout !== undefined) { window.ML?.signOut(); toast("로그아웃했어요"); return; }
     if (d.start) {
       e.stopPropagation();
-      if (!window.mlGate("이 수익화를 시작하려면 로그인해 주세요.")) return;
-      if (started(d.start)) return gotoDashItem(d.start);
-      window.ML.saveItem(d.start, {}).then(() => toast("내 대시보드에 담았어요")).catch(err => toast(window.ML.message(err)));
-      return;
+      return startItem(d.start);
     }
     if (d.dashItem) return gotoDashItem(d.dashItem);
     if (d.view) { e.preventDefault(); closeDetail(); setView(d.view); return; }
@@ -296,8 +299,8 @@
     if (d.open) { e.stopPropagation(); return openDetail(d.open); }
     if (d.roadmap) return gotoRoadmap(d.roadmap);
     if (d.rm) {
-      if (!window.mlGate("로드맵 단계를 체크하려면 로그인해 주세요.")) return;
       const [id, i] = d.rm.split("|");
+      if (!window.mlGate("로드맵 단계를 체크하려면 로그인해 주세요.", () => window.ML.saveItem(id, { steps: { [i]: true } }).then(() => toast("체크했어요 ✓")))) return;
       window.ML.saveItem(id, { steps: { [i]: !stepDone(id, i) } }).catch(err => toast(window.ML.message(err)));
       return;
     }
@@ -325,8 +328,8 @@
   document.addEventListener("change", e => {
     const k = e.target.dataset.step;
     if (k) {
-      if (!window.mlGate("단계를 체크하려면 로그인해 주세요.")) { e.target.checked = false; return; }
       const [id, i] = k.split("|");
+      if (!window.mlGate("단계를 체크하려면 로그인해 주세요.", () => window.ML.saveItem(id, { steps: { [i]: true } }).then(() => { toast("체크했어요 ✓ 내 대시보드에 담겼어요"); openDetail(id, false); }))) { e.target.checked = false; return; }
       e.target.closest("li").classList.toggle("done", e.target.checked);
       window.ML.saveItem(id, { steps: { [i]: e.target.checked } }).catch(err => toast(window.ML.message(err)));
     }
@@ -352,6 +355,7 @@
   }
   function closeAuth() {
     $("#auth").hidden = true;
+    if (!isIn()) pendingAct = null;
     if ($("#sheet").hidden) document.body.style.overflow = "";
     authReturn?.focus?.();
   }
@@ -402,6 +406,14 @@
       : `<button class="btn primary" data-auth="login">로그인</button>`;
     $(".tab-dash").textContent = u ? "내 대시보드" : "🔒 내 대시보드";
   }
+  function startItem(id) {
+    if (!window.mlGate("이 수익화를 시작하려면 로그인해 주세요.", () => startItem(id))) return;
+    if (started(id)) return openDetail(id, true, true);
+    window.ML.saveItem(id, {})
+      .then(() => toast("▶ 시작했어요 — 아래 단계를 하나씩 체크해 보세요"))
+      .catch(err => toast(window.ML.message(err)));
+    openDetail(id, true, true);
+  }
   function gotoDashItem(id) {
     closeDetail(); setView("dash");
     window.renderDash?.(false, id);
@@ -412,7 +424,13 @@
     if (!$("#sheet").hidden) { const m = location.hash.match(/^#item=(.+)$/); if (m) openDetail(decodeURIComponent(m[1]), false); }
     if ($("#view-dash").classList.contains("is-on")) window.renderDash?.();
   }
-  document.addEventListener("ml:auth", () => { renderAcct(); refreshAll(); });
+  document.addEventListener("ml:auth", () => {
+    renderAcct(); refreshAll();
+    if (!isIn()) return;
+    if (!$("#auth").hidden) closeAuth();
+    const act = pendingAct; pendingAct = null;
+    if (act) Promise.resolve().then(act).catch(err => toast(window.ML.message(err)));
+  });
   document.addEventListener("ml:progress", refreshAll);
   window.mlData = { DATA, BY_ID, PLAT, esc, openDetail };
 
